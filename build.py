@@ -131,11 +131,17 @@ def generate_icon() -> None:
     mask_draw.rounded_rectangle((6, 6, size - 7, size - 7), radius=58, fill=255)
     image.putalpha(mask)
 
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((7, 7, size - 8, size - 8), radius=57, outline=(210, 205, 255, 120), width=2)
-    draw.ellipse((28, 22, 150, 144), fill=(255, 255, 255, 18))
-    draw.ellipse((140, 150, 240, 250), fill=(255, 140, 255, 16))
+    # ImageDraw 在 RGBA 模式下是直接替换像素，用半透明 fill 画装饰会挖穿渐变。
+    # 因此描边与两个光斑先画到独立图层，再整体与底色合成。
+    overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    overlay_draw = ImageDraw.Draw(overlay)
+    overlay_draw.rounded_rectangle((7, 7, size - 8, size - 8), radius=57,
+                                   outline=(210, 205, 255, 120), width=2)
+    overlay_draw.ellipse((28, 22, 150, 144), fill=(255, 255, 255, 18))
+    overlay_draw.ellipse((140, 150, 240, 250), fill=(255, 140, 255, 16))
+    image = Image.alpha_composite(image, overlay)
 
+    draw = ImageDraw.Draw(image)
     font_path = Path(r"C:\Windows\Fonts\seguiemj.ttf")
     if font_path.is_file():
         font = ImageFont.truetype(str(font_path), 150)
@@ -147,10 +153,14 @@ def generate_icon() -> None:
         width = box[2] - box[0]
         height = box[3] - box[1]
         origin = (size / 2 - width / 2 - box[0], size / 2 - height / 2 - box[1] + 3)
-        # soft shadow
-        draw.text((origin[0] + 3, origin[1] + 4), text, font=font, embedded_color=True,
-                  fill=(10, 4, 30, 90))
-        draw.text(origin, text, font=font, embedded_color=True)
+        # 彩色 emoji 不能通过 fill 着色，先把字形画到独立图层，
+        # 再用它的 alpha 通道生成真正的深色投影，避免出现第二个半透明镐子。
+        glyph = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        ImageDraw.Draw(glyph).text(origin, text, font=font, embedded_color=True)
+        shadow = Image.new("RGBA", (size, size), (10, 4, 30, 0))
+        shadow.putalpha(glyph.getchannel("A").point(lambda alpha: alpha * 35 // 100))
+        image.alpha_composite(shadow, dest=(3, 4))
+        image.alpha_composite(glyph)
     else:
         draw.ellipse((82, 82, 174, 174), fill=(255, 255, 255, 230))
 
