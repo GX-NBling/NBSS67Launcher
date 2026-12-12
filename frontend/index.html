@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>NBSS67 Launcher</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="orb orb-c"></span>
+  <span class="grid"></span>
+  <span class="grain"></span>
+</div>
+
+<div id="app" class="app">
+  <header class="titlebar" id="titlebar">
+    <div class="brand">
+      <span class="brand-mark">⛏️</span>
+      <span class="brand-copy"><b>NBSS67</b><small>MINECRAFT LAUNCHER</small></span>
+      <span class="version-pill">v<span id="app-version">0.1.0</span></span>
+    </div>
+    <div class="drag-strip" id="drag-strip"></div>
+    <div class="titlebar-status"><span class="live-dot"></span><span id="titlebar-status-text">本地 · 离线模式</span></div>
+    <div class="win-controls">
+      <button class="win-btn" data-win="minimize" title="最小化" aria-label="最小化">➖</button>
+      <button class="win-btn" data-win="maximize" title="最大化 / 还原" aria-label="最大化或还原">⬜</button>
+      <button class="win-btn close" data-win="close" title="关闭" aria-label="关闭">❌</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-page="home" aria-current="page"><span class="ico">🏠</span><span class="nav-label">主页</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-page="versions"><span class="ico">📦</span><span class="nav-label">版本库</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-page="mods"><span class="ico">🧩</span><span class="nav-label">模组工坊</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-page="console"><span class="ico">📜</span><span class="nav-label">控制台</span><span class="badge hidden" id="console-badge">●</span><span class="nav-dot"></span></button>
+        <button class="nav-item" data-page="settings"><span class="ico">⚙️</span><span class="nav-label">设置</span><span class="nav-dot"></span></button>
+      </nav>
+
+      <div class="sidebar-grow"></div>
+
+      <button class="side-loader" id="side-loader" type="button" title="前往模组工坊">
+        <span class="side-loader-ico emoji" id="side-loader-emoji" data-emoji="🧵"></span>
+        <span class="side-loader-copy"><b id="side-loader-title">模组环境</b><small id="side-loader-sub">正在检查…</small></span>
+        <span class="side-loader-arrow">›</span>
+      </button>
+
+      <div class="mini-status" id="mini-status" role="status" aria-live="polite">
+        <span class="status-emoji emoji" id="mini-status-emoji" data-emoji="☕"></span>
+        <span class="status-copy"><b id="mini-status-title">检查 Java</b><small id="mini-status-sub">正在读取环境…</small></span>
+      </div>
+
+      <div class="profile-card">
+        <div class="avatar">🦊</div>
+        <div class="profile-copy">
+          <b id="profile-name">Steve</b>
+          <small>离线玩家 · 本地世界</small>
+        </div>
+        <span class="offline-dot" title="离线模式"></span>
+      </div>
+
+      <div class="side-foot"><span>🧱 原版</span><span>🧵 加载器</span><span>🧩 模组</span></div>
+    </aside>
+
+    <main class="content" id="content">
+      <!-- ============================ HOME ============================ -->
+      <section class="page active" id="page-home">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">⛏️ 你的方块世界</p>
+            <h1><span id="home-greeting">晚上好</span>，<span id="home-name" class="grad-text">Steve</span> <span class="wave">👋</span></h1>
+            <p class="sub">蓝紫色的世界，正适合再挖一条矿脉。</p>
+          </div>
+          <div class="head-actions">
+            <span class="mode-chip"><span class="dot"></span>☁️ 离线模式</span>
+            <button class="btn ghost" id="btn-home-refresh">🔄 刷新版本</button>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <section class="card hero-card">
+            <div class="hero-aurora"></div>
+            <div class="hero-grid-lines"></div>
+            <div class="hero-emoji e1">⛏️</div>
+            <div class="hero-emoji e2">🧱</div>
+            <div class="hero-emoji e3">🌌</div>
+            <div class="hero-copy">
+              <div class="pill-row">
+                <span class="pill"><span class="pill-dot"></span>☁️ 离线模式</span>
+                <span class="pill dim" id="hero-loader-pill">🧱 原版</span>
+              </div>
+              <h2>准备好进入<br><span class="grad-text">方块宇宙</span>了吗？</h2>
+              <p>选好版本，带上昵称，<br>下一次冒险从这里开始。</p>
+              <div class="hero-tags">
+                <span>🧱 原版生存</span><span>🧵 模组加载器</span><span>⚡ 本地启动</span>
+              </div>
+              <div class="loader-mini-row">
+                <span class="loader-mini fabric">🧵 Fabric</span>
+                <span class="loader-mini forge">⚒️ Forge</span>
+                <span class="loader-mini neoforge">🔶 NeoForge</span>
+              </div>
+            </div>
+
+            <div class="launch-panel">
+              <div class="launch-panel-head">
+                <span class="launch-panel-ico">🚀</span>
+                <div><b>启动控制台</b><small>READY WHEN YOU ARE</small></div>
+              </div>
+              <div class="field">
+                <label for="home-version">📦 游戏版本</label>
+                <div class="select-wrap">
+                  <select id="home-version"></select>
+                </div>
+                <div class="version-meta" id="home-version-meta">正在读取版本信息…</div>
+              </div>
+
+              <div class="field">
+                <label for="home-username">🦊 离线昵称</label>
+                <div class="input-wrap">
+                  <input id="home-username" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Steve">
+                  <span class="input-hint">A-Z 0-9 _</span>
+                </div>
+              </div>
+
+              <button class="launch-btn" id="btn-launch">
+                <span class="launch-emoji">🚀</span>
+                <span class="launch-text"><b>启动游戏</b><small>LAUNCH MINECRAFT</small></span>
+                <span class="launch-arrow">›</span>
+              </button>
+              <button class="stop-btn hidden" id="btn-stop"><span>🔻</span> 停止游戏</button>
+              <p class="fine-print">🔒 离线账号只保存在本机 · 首次启动会自动补齐文件</p>
+            </div>
+          </section>
+
+          <div class="side-stack">
+            <section class="card stats-card">
+              <div class="card-head"><h3>📊 我的统计</h3><span class="tiny">本机</span></div>
+              <div class="stats">
+                <div class="stat"><span class="stat-emoji">📦</span><b id="stat-installed">0</b><small>已安装版本</small></div>
+                <div class="stat"><span class="stat-emoji">🧩</span><b id="stat-mods">—</b><small>已安装模组</small></div>
+                <div class="stat"><span class="stat-emoji">🕰️</span><b id="stat-playtime">0m</b><small>累计游玩</small></div>
+                <div class="stat"><span class="stat-emoji">🚀</span><b id="stat-launches">0</b><small>启动次数</small></div>
+              </div>
+            </section>
+
+            <section class="card env-card">
+              <div class="card-head"><h3>☕ 运行环境</h3><button class="icon-btn" id="btn-open-logs" title="打开日志目录" aria-label="打开日志目录">📂</button></div>
+              <div class="env-row"><span>Java</span><b id="env-java">检测中…</b></div>
+              <div class="env-row"><span>内存</span><b id="env-memory">—</b></div>
+              <div class="env-row"><span>系统</span><b id="env-os">—</b></div>
+              <div class="env-row"><span>数据目录</span><b class="truncate" id="env-data">—</b></div>
+              <div class="env-bar"><i id="env-mem-bar"></i></div>
+              <p class="fine-print">🧠 可在设置中调整内存与 Java 路径</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="home-bottom">
+          <section class="card recent-card">
+            <div class="card-head">
+              <h3>🔥 最近版本</h3>
+              <button class="btn ghost sm" id="btn-all-versions">查看全部 📦</button>
+            </div>
+            <div class="recent-list" id="recent-list"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+          </section>
+
+          <section class="card promo-card">
+            <div class="promo-glow"></div>
+            <span class="promo-emoji">🧩</span>
+            <div class="promo-copy">
+              <p class="eyebrow">模组工坊</p>
+              <h3>给世界装点<br><span class="grad-text">新玩法</span></h3>
+              <p id="promo-sub">Fabric / Forge / NeoForge 一键安装，在线挑选适配模组。</p>
+              <button class="btn sm" id="btn-home-mods">🧩 去逛模组</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============================ VERSIONS ============================ -->
+      <section class="page" id="page-versions">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">📦 版本库</p>
+            <h1>挑一个世界，<span class="grad-text">出发</span> 🌍</h1>
+            <p class="sub">从 Mojang 官方源安装原版 Minecraft，正式版与快照都在这儿。</p>
+          </div>
+          <div class="head-actions">
+            <div class="search-wrap"><label class="sr-only" for="version-search">搜索版本</label><span class="search-ico">🔍</span><input id="version-search" placeholder="搜索版本，例如 1.21" autocomplete="off"></div>
+            <button class="btn ghost" id="btn-manifest-refresh">🔄 刷新</button>
+          </div>
+        </div>
+
+        <div class="loader-strip-head">
+          <h3>🧵 模组加载器</h3>
+          <span>安装后即可启动带模组的版本，也可以去模组工坊管理</span>
+        </div>
+        <div class="loader-strip" id="loader-strip"></div>
+
+        <div class="filter-row">
+          <div class="chips" id="version-filters" role="group" aria-label="版本筛选">
+            <button class="chip active" data-filter="release" aria-pressed="true">🧱 正式版</button>
+            <button class="chip" data-filter="snapshot" aria-pressed="false">🧪 快照</button>
+            <button class="chip" data-filter="installed" aria-pressed="false">✅ 已安装</button>
+          </div>
+          <span class="result-count" id="version-count">—</span>
+        </div>
+
+        <div class="version-list" id="version-list">
+          <div class="empty-state"><span>📦</span><b>正在读取版本清单…</b><p>连接 Mojang 官方源</p></div>
+        </div>
+        <button class="btn ghost more-btn hidden" id="version-more">⬇️ 加载更多</button>
+      </section>
+
+      <!-- ============================ MODS ============================ -->
+      <section class="page" id="page-mods">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">🧩 模组工坊</p>
+            <h1>给世界装上<span class="grad-text">新玩法</span> 🧩</h1>
+            <p class="sub">在线浏览 Modrinth 模组，按游戏版本与加载器精确匹配。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost" id="btn-open-mods">📂 模组目录</button>
+          </div>
+        </div>
+
+        <section class="context-card">
+          <div class="context-copy">
+            <span class="context-ico">🎯</span>
+            <div><b>目标环境</b><small>模组统一放进全局 mods 目录，并按这里的版本与加载器筛选。</small></div>
+          </div>
+          <div class="context-fields">
+            <label class="compact-field">
+              <span>🎮 游戏版本</span>
+              <div class="select-wrap"><select id="mods-mc"></select></div>
+            </label>
+            <div class="compact-field">
+              <span id="mods-loader-label">🧵 加载器</span>
+              <div class="segmented loader-segmented" id="mods-loader" role="group" aria-labelledby="mods-loader-label">
+                <button data-loader="fabric" class="active" aria-pressed="true">Fabric</button>
+                <button data-loader="forge" aria-pressed="false">Forge</button>
+                <button data-loader="neoforge" aria-pressed="false">NeoForge</button>
+              </div>
+            </div>
+          </div>
+          <div class="context-state" id="mods-context-state">正在检查加载器…</div>
+        </section>
+
+        <div class="mods-main-grid">
+          <section class="card loader-card" id="loader-card">
+            <div class="card-head">
+              <h3>🧰 加载器</h3>
+              <span class="chip" id="loader-state">检查中</span>
+            </div>
+            <div class="loader-identity">
+              <div class="loader-badge emoji" id="loader-badge" data-emoji="🧵"></div>
+              <div class="loader-identity-copy">
+                <b id="loader-name">Fabric</b>
+                <p id="loader-desc">轻量、更新快，适合大多数优化与辅助模组。</p>
+              </div>
+            </div>
+            <div class="field compact">
+              <label for="loader-version">加载器版本</label>
+              <div class="select-row">
+                <div class="select-wrap"><select id="loader-version"><option value="">推荐版本（自动选择）</option></select></div>
+                <button class="icon-btn" id="btn-loader-versions" title="获取可选版本列表" aria-label="获取加载器可选版本列表">🔄</button>
+              </div>
+            </div>
+            <button class="btn block" id="btn-loader-install">📥 下载并安装</button>
+            <div class="loader-note" id="loader-note">选择目标环境后即可安装对应的加载器。</div>
+          </section>
+
+          <section class="card mods-search-card">
+            <div class="mod-search-row">
+              <div class="search-wrap mod-search"><label class="sr-only" for="mod-search">搜索模组</label><span class="search-ico">🔍</span><input id="mod-search" placeholder="搜索模组，例如 Sodium、JEI、Iris…" autocomplete="off"></div>
+              <div class="select-wrap sort-wrap">
+                <label class="sr-only" for="mod-sort">模组排序方式</label>
+                <select id="mod-sort">
+                  <option value="downloads">热门下载</option>
+                  <option value="relevance">综合排序</option>
+                  <option value="follows">最多关注</option>
+                  <option value="newest">最新发布</option>
+                  <option value="updated">最近更新</option>
+                </select>
+              </div>
+              <button class="btn" id="btn-mod-search">搜索</button>
+            </div>
+            <div class="mod-search-meta"><span id="mod-search-meta">正在准备模组列表…</span><span id="mod-total"></span></div>
+            <div class="mod-grid" id="mod-results"></div>
+            <button class="btn ghost more-btn hidden" id="mod-more">⬇️ 加载更多</button>
+          </section>
+        </div>
+
+        <section class="card installed-card">
+          <div class="card-head">
+            <h3>📦 已安装模组 <span class="count-pill" id="installed-count">0</span></h3>
+            <div class="inline-actions">
+              <button class="btn ghost sm" id="btn-refresh-mods">🔄 刷新</button>
+              <button class="btn ghost sm" id="btn-open-mods-2">📂 打开目录</button>
+            </div>
+          </div>
+          <div class="installed-list" id="installed-list"><div class="skeleton-row"></div><div class="skeleton-row"></div></div>
+        </section>
+      </section>
+
+      <!-- ============================ CONSOLE ============================ -->
+      <section class="page" id="page-console">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">📜 控制台</p>
+            <h1>方块世界的<span class="grad-text">回声</span> 🔊</h1>
+            <p class="sub">实时查看启动器与游戏日志，崩溃时先来这里。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost sm" id="btn-console-copy">📋 复制</button>
+            <button class="btn ghost sm" id="btn-console-clear">🧹 清空</button>
+            <button class="btn ghost sm" id="btn-console-open">📂 打开日志</button>
+          </div>
+        </div>
+
+        <div class="console-status card">
+          <div class="game-state" role="status" aria-live="polite" aria-atomic="true"><span class="dot" id="console-dot"></span><b id="console-state">游戏未运行</b><small id="console-version">等待启动</small></div>
+          <div class="console-actions">
+            <label class="toggle"><input type="checkbox" id="console-autoscroll" checked><span>⬇️ 自动滚动</span></label>
+            <button class="btn danger sm hidden" id="btn-console-stop">🔻 停止游戏</button>
+          </div>
+        </div>
+
+        <div class="console-box card">
+          <div class="console-top"><span class="traffic red"></span><span class="traffic yellow"></span><span class="traffic green"></span><span class="console-title">nbss67 · console</span><span class="console-live">● LIVE</span></div>
+          <pre id="console-output" class="console-output" role="log" aria-live="polite" aria-relevant="additions"><span class="log-dim">启动器控制台已就绪，启动游戏后将在这里显示日志。</span></pre>
+        </div>
+      </section>
+
+      <!-- ============================ SETTINGS ============================ -->
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">⚙️ 设置</p>
+            <h1>把启动器调成<span class="grad-text">你的形状</span> 🧩</h1>
+            <p class="sub">所有设置都保存在本地，修改后自动生效。</p>
+          </div>
+          <span class="save-state" id="save-state">✅ 设置已同步</span>
+        </div>
+
+        <div class="settings-grid">
+          <section class="card setting-card">
+            <div class="setting-head"><span class="setting-emoji">🦊</span><div><h3>离线账号</h3><p>仅用于单人游戏与离线服务器</p></div></div>
+            <div class="field">
+              <label for="set-username">玩家昵称</label>
+              <input id="set-username" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Steve">
+              <p class="field-note">3–16 位，仅允许字母、数字和下划线。离线 UUID 由昵称生成。</p>
+            </div>
+            <div class="badge-line"><span class="pill">☁️ 离线模式</span><span class="pill dim">🔒 不上传</span></div>
+          </section>
+
+          <section class="card setting-card">
+            <div class="setting-head"><span class="setting-emoji">📁</span><div><h3>游戏目录</h3><p>版本、资源、存档与模组都放在这里</p></div></div>
+            <div class="field">
+              <label for="set-gamedir">.minecraft 路径</label>
+              <div class="path-row">
+                <input id="set-gamedir" spellcheck="false" readonly aria-describedby="gamedir-note">
+                <button class="icon-btn" id="btn-gamedir-pick" title="选择文件夹" aria-label="选择游戏目录">📂</button>
+              </div>
+              <div class="inline-actions gamedir-actions">
+                <button class="btn ghost sm" id="btn-gamedir-reset">↩️ 恢复默认</button>
+              </div>
+              <p class="field-note" id="gamedir-note">当前游戏目录：—。路径只读，请使用“选择文件夹”更改。</p>
+            </div>
+            <div class="inline-actions">
+              <button class="btn ghost sm" id="btn-open-game">📂 打开游戏</button>
+              <button class="btn ghost sm" id="btn-open-data">🗂️ 数据目录</button>
+              <button class="btn ghost sm" id="btn-open-mods-settings">🧩 模组目录</button>
+            </div>
+          </section>
+
+          <section class="card setting-card java-card">
+            <div class="setting-head"><span class="setting-emoji">☕</span><div><h3>Java 运行时</h3><p>Minecraft 需要合适版本的 Java 才能启动</p></div><button class="icon-btn" id="btn-java-refresh" title="重新检测" aria-label="重新检测 Java 运行时">🔄</button></div>
+            <div class="java-layout">
+              <div>
+                <div class="segmented" id="java-mode" role="group" aria-label="Java 选择方式">
+                  <button data-mode="auto" aria-pressed="true">🤖 自动选择</button>
+                  <button data-mode="manual" aria-pressed="false">🎯 手动指定</button>
+                </div>
+                <div class="path-row" id="java-manual-row">
+                  <label class="sr-only" for="set-javapath">Java 可执行文件路径</label>
+                  <input id="set-javapath" spellcheck="false" placeholder="选择 java.exe">
+                  <button class="icon-btn" id="btn-java-pick" title="选择 java.exe" aria-label="选择 java.exe 文件">🔎</button>
+                </div>
+                <label class="toggle"><input type="checkbox" id="set-auto-java"><span>需要时允许自动下载 Temurin JRE（Adoptium 官方源）</span></label>
+                <p class="field-note">下载前会再次向你确认。Java 25 用于 Minecraft 26.x，Java 21 适用于 1.21.x。</p>
+              </div>
+              <div class="java-list" id="java-list"><div class="skeleton-row"></div></div>
+            </div>
+          </section>
+
+          <section class="card setting-card">
+            <div class="setting-head"><span class="setting-emoji">🧠</span><div><h3>内存分配</h3><p>给 Minecraft 的 JVM 堆大小</p></div></div>
+            <div class="memory-value"><b id="mem-value">2.0</b><span>GB</span><small id="mem-total">本机 —</small></div>
+            <label class="sr-only" for="mem-slider">内存分配（GB）</label>
+            <input type="range" id="mem-slider" min="1024" max="16384" step="512" value="2048" class="slider" aria-valuetext="2.0 GB" aria-describedby="mem-total">
+            <div class="range-labels" aria-hidden="true"><span>1 GB</span><span>16 GB</span></div>
+            <div class="hint-box">💡 推荐 2–4 GB。分配过多可能让系统变慢，过少会导致大型世界卡顿。</div>
+          </section>
+
+          <section class="card setting-card about-card">
+            <div class="setting-head"><span class="setting-emoji">🧩</span><div><h3>关于 NBSS67</h3><p>六种语言一起搭起来的方块小屋</p></div></div>
+            <div class="lang-chips">
+              <span>🐍 Python</span><span>🦀 Rust</span><span>☕ Java</span><span>🐹 Go</span><span>🟨 JavaScript</span><span>🔧 C++</span>
+            </div>
+            <div class="asset-chips">
+              <span>📚 Noto Sans SC</span><span>🎨 FluentUI Emoji</span><span>🌌 蓝紫渐层</span>
+            </div>
+            <div class="about-rows">
+              <div><span>版本</span><b id="about-version">0.1.0</b></div>
+              <div><span>账号</span><b>离线模式 · 本机保存</b></div>
+              <div><span>游戏</span><b>Minecraft 原版 + 加载器</b></div>
+              <div><span>模组</span><b>Fabric / Forge / NeoForge</b></div>
+              <div><span>模组源</span><b>Modrinth 在线目录</b></div>
+            </div>
+            <p class="fine-print">Minecraft 是 Mojang Studios 的商标。本项目与 Mojang / Microsoft 无关联。</p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- window resize handles -->
+<div class="resize-handle n" data-resize="North"></div>
+<div class="resize-handle s" data-resize="South"></div>
+<div class="resize-handle e" data-resize="East"></div>
+<div class="resize-handle w" data-resize="West"></div>
+<div class="resize-handle ne" data-resize="NorthEast"></div>
+<div class="resize-handle nw" data-resize="NorthWest"></div>
+<div class="resize-handle se" data-resize="SouthEast"></div>
+<div class="resize-handle sw" data-resize="SouthWest"></div>
+
+<!-- task dock -->
+<div class="task-dock hidden" id="task-dock" role="status" aria-live="polite" aria-atomic="false">
+  <div class="task-glow"></div>
+  <div class="task-head">
+    <span class="task-emoji emoji" id="task-emoji" data-emoji="📥"></span>
+    <div class="task-copy"><b id="task-title">正在准备</b><small id="task-phase">马上开始…</small></div>
+    <button class="icon-btn task-cancel" id="task-cancel" title="取消任务" aria-label="取消任务">✖</button>
+  </div>
+  <div class="progress-track" role="progressbar" id="task-progress" aria-labelledby="task-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%"><i id="task-bar"></i></div>
+  <div class="task-meta"><span id="task-stats">—</span><span id="task-pct">0%</span></div>
+</div>
+
+<div class="toast-stack" id="toast-stack" role="status" aria-live="polite" aria-atomic="false"></div>
+<div class="modal-root hidden" id="modal-root"></div>
+
+<!-- boot overlay -->
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="boot-card">
+    <div class="boot-mark">
+      <span class="boot-ring"></span>
+      <span class="boot-logo">⛏️</span>
+    </div>
+    <h1>NBSS67 <span>Launcher</span></h1>
+    <p class="boot-text" id="boot-text">正在唤醒方块宇宙…</p>
+    <div class="boot-track" role="progressbar" id="boot-progress" aria-label="运行时准备进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boot-bar"></i></div>
+    <p class="boot-hint" id="boot-hint">首次启动需要准备 Python / Go / Java / C++ 运行时</p>
+    <button class="btn ghost hidden" id="boot-retry">🔄 重试</button>
+    <div class="boot-langs"><span>🐍</span><span>🦀</span><span>☕</span><span>🐹</span><span>🟨</span><span>🔧</span></div>
+  </div>
+  <div class="boot-emoji">🧱</div>
+</div>
+
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>

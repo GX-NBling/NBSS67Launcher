@@ -1,0 +1,11 @@
+# 统一使用 LF，避免 Windows / GitHub 之间的换行漂移
+* text=auto eol=lf
+
+# 二进制资源不做换行转换
+*.exe binary
+*.ico binary
+*.rgba binary
+*.woff2 binary
+*.png binary
+*.zip binary
+*.jar binary

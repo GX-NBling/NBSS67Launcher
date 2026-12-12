@@ -1,0 +1,42 @@
+# ------------------------------------------------------------------ 构建产物
+/build/
+/dist/
+/release/
+/shell/target/
+
+# build.py 生成并嵌入 exe 的前端资源（由 frontend/ 源码 + assets 生成）
+/shell/assets/ui.html
+/shell/assets/payload.zip
+/shell/assets/payload_hash.txt
+/shell/assets/icon.rgba
+/shell/assets/icon.ico
+
+# PyInstaller
+*.spec
+
+# ------------------------------------------------------------------ 运行时数据
+# 启动器在 exe 旁创建的 data 目录（配置、游戏文件、JRE、日志、WebView2 缓存）
+/data/
+/core/runtime/
+
+# tools/prepare_ui_assets.py 的临时字符表
+/frontend/assets/.font-chars.txt
+
+# ------------------------------------------------------------------ Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# ------------------------------------------------------------------ 编辑器 / 系统
+.vscode/
+.idea/
+.vs/
+*.swp
+Thumbs.db
+desktop.ini
+*.lnk
+*.log

@@ -1,0 +1,6 @@
+-r requirements-build.txt
+-r requirements-test.txt
+
+# tools/prepare_ui_assets.py：Emoji 名称解析与字体子集化
+emoji==2.16.0
+fonttools==4.69.1
