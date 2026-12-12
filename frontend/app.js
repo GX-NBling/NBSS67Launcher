@@ -564,7 +564,7 @@
     const selectedInstall = state.installed.find(item => item.id === state.config.selected_version);
     if (selectedInstall && selectedInstall.loader) state.mods.loader = selectedInstall.loader;
 
-    const version = data.appVersion || '0.1.0';
+    const version = data.appVersion || '0.1.1';
     $$('#app-version').forEach(node => { node.textContent = version; });
     const aboutVersion = $('#about-version');
     if (aboutVersion) aboutVersion.textContent = version;
@@ -1979,7 +1979,7 @@
     }
     const memValue = $('#mem-value');
     if (memValue) memValue.textContent = (memory / 1024).toFixed(1);
-    const version = state.init?.appVersion || '0.1.0';
+    const version = state.init?.appVersion || '0.1.1';
     const aboutVersion = $('#about-version');
     if (aboutVersion) aboutVersion.textContent = version;
     const appVersion = $('#app-version');
@@ -2366,7 +2366,7 @@
     { path: 'D:\\Games\\NBSS67\\data\\java\\jre-25.0.1\\bin\\java.exe', version: '25.0.1', major: 25, arch: 'x64', vendor: 'Eclipse Adoptium', source: 'downloaded' },
   ];
   const demoInit = {
-    appName: 'NBSS67 Launcher', appVersion: '0.1.0',
+    appName: 'NBSS67 Launcher', appVersion: '0.1.1',
     config: {
       username: 'Steve',
       game_dir: 'C:\\Games\\NBSS67\\data\\minecraft',

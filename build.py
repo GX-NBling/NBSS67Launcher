@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import os
 import re
@@ -17,6 +18,7 @@ BUILD = ROOT / "build"
 RUNTIME = BUILD / "runtime"
 ASSETS = ROOT / "shell" / "assets"
 RELEASE = ROOT / "release"
+LOGO = ROOT / "frontend" / "assets" / "logo.png"
 APP_NAME = "NBSS67 Launcher.exe"
 ICON_SIZE = 256
 
@@ -105,71 +107,19 @@ def clean() -> None:
 
 
 def generate_icon() -> None:
-    log("生成应用图标（蓝紫渐变 + ⛏️）")
-    from PIL import Image, ImageDraw, ImageFont
+    log("生成应用图标（frontend/assets/logo.png）")
+    from PIL import Image
 
-    size = ICON_SIZE
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    pixels = image.load()
-    stops = [(0.0, (56, 97, 255)), (0.5, (109, 74, 255)), (1.0, (196, 74, 255))]
-    for y in range(size):
-        for x in range(size):
-            t = (x + y) / (2 * (size - 1))
-            for index in range(len(stops) - 1):
-                a, color_a = stops[index]
-                b, color_b = stops[index + 1]
-                if a <= t <= b:
-                    k = (t - a) / (b - a) if b > a else 0
-                    color = tuple(round(color_a[i] + (color_b[i] - color_a[i]) * k) for i in range(3))
-                    break
-            else:
-                color = stops[-1][1]
-            pixels[x, y] = (*color, 255)
-
-    mask = Image.new("L", (size, size), 0)
-    mask_draw = ImageDraw.Draw(mask)
-    mask_draw.rounded_rectangle((6, 6, size - 7, size - 7), radius=58, fill=255)
-    image.putalpha(mask)
-
-    # ImageDraw 在 RGBA 模式下是直接替换像素，用半透明 fill 画装饰会挖穿渐变。
-    # 因此描边与两个光斑先画到独立图层，再整体与底色合成。
-    overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    overlay_draw = ImageDraw.Draw(overlay)
-    overlay_draw.rounded_rectangle((7, 7, size - 8, size - 8), radius=57,
-                                   outline=(210, 205, 255, 120), width=2)
-    overlay_draw.ellipse((28, 22, 150, 144), fill=(255, 255, 255, 18))
-    overlay_draw.ellipse((140, 150, 240, 250), fill=(255, 140, 255, 16))
-    image = Image.alpha_composite(image, overlay)
-
-    draw = ImageDraw.Draw(image)
-    font_path = Path(r"C:\Windows\Fonts\seguiemj.ttf")
-    if font_path.is_file():
-        font = ImageFont.truetype(str(font_path), 150)
-        text = "⛏️"
-        try:
-            box = draw.textbbox((0, 0), text, font=font, embedded_color=True)
-        except TypeError:
-            box = draw.textbbox((0, 0), text, font=font)
-        width = box[2] - box[0]
-        height = box[3] - box[1]
-        origin = (size / 2 - width / 2 - box[0], size / 2 - height / 2 - box[1] + 3)
-        # 彩色 emoji 不能通过 fill 着色，先把字形画到独立图层，
-        # 再用它的 alpha 通道生成真正的深色投影，避免出现第二个半透明镐子。
-        glyph = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        ImageDraw.Draw(glyph).text(origin, text, font=font, embedded_color=True)
-        shadow = Image.new("RGBA", (size, size), (10, 4, 30, 0))
-        shadow.putalpha(glyph.getchannel("A").point(lambda alpha: alpha * 35 // 100))
-        image.alpha_composite(shadow, dest=(3, 4))
-        image.alpha_composite(glyph)
-    else:
-        draw.ellipse((82, 82, 174, 174), fill=(255, 255, 255, 230))
-
+    if not LOGO.is_file():
+        fail("缺少 frontend/assets/logo.png")
+    with Image.open(LOGO) as source:
+        image = source.convert("RGBA").resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
     (ASSETS / "icon.rgba").write_bytes(image.tobytes())
     image.save(
         ASSETS / "icon.ico",
         sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
     )
-    print(f"icon.rgba={len(image.tobytes())} bytes", flush=True)
+    print(f"icon.rgba={len(image.tobytes())} bytes · icon.ico sizes=16-256", flush=True)
 
 
 EMOJI_PATTERN = re.compile(
@@ -200,12 +150,14 @@ def inject_csp(html: str) -> str:
 
 
 def build_frontend() -> None:
-    log("内联前端 HTML / CSS / JavaScript / Noto Sans / FluentUI Emoji")
+    log("内联前端 HTML / CSS / JavaScript / Logo / Noto Sans / FluentUI Emoji")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "frontend" / "style.css").read_text(encoding="utf-8")
     script = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
     if "/*__STYLE__*/" not in html or "/*__SCRIPT__*/" not in html:
         fail("frontend/index.html 缺少内联占位符")
+    if "/*__LOGO_URI__*/" not in html:
+        fail("frontend/index.html 缺少 logo 占位符")
     if "/*__FONT_FACE__*/" not in css or "/*__EMOJI_CSS__*/" not in css:
         fail("frontend/style.css 缺少字体 / Emoji 占位符")
     if "</style" in css.lower():
@@ -255,7 +207,20 @@ def build_frontend() -> None:
     emoji_css = "\n".join(rules) + "\n"
 
     css = css.replace("/*__FONT_FACE__*/", font_face).replace("/*__EMOJI_CSS__*/", emoji_css)
-    html = html.replace("/*__STYLE__*/", css).replace("/*__SCRIPT__*/", script)
+    from PIL import Image
+
+    if not LOGO.is_file():
+        fail("缺少 frontend/assets/logo.png")
+    with Image.open(LOGO) as source:
+        ui_logo = source.convert("RGBA").resize((128, 128), Image.LANCZOS)
+        buffer = io.BytesIO()
+        ui_logo.save(buffer, format="PNG", optimize=True)
+    logo_uri = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+    html = (
+        html.replace("/*__STYLE__*/", css)
+        .replace("/*__SCRIPT__*/", script)
+        .replace("/*__LOGO_URI__*/", logo_uri)
+    )
     html = inject_csp(html)
     (ASSETS / "ui.html").write_text(html, encoding="utf-8")
     print(

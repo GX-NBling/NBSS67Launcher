@@ -2,7 +2,7 @@
 
 一款用六种编程语言共同实现的 **Windows 免安装 Minecraft 启动器**。界面采用蓝紫渐变、内嵌 Noto Sans SC 字体与 FluentUI Emoji 图标，支持离线账号、原版游戏安装、Forge / Fabric / NeoForge 加载器、Modrinth 在线模组管理、Java 检测/下载与游戏进程监管。
 
-> 当前版本：`0.1.0` · 测试环境：Windows 10 Pro for Workstations 26H2 (build 26300) · 本项目不附带任何 Mojang 游戏文件或 Java 运行时。
+> 当前版本：`0.1.1` · 测试环境：Windows 10 Pro for Workstations 26H2 (build 26300) · 本项目不附带任何 Mojang 游戏文件或 Java 运行时。
 
 ## 功能
 
@@ -71,8 +71,8 @@ python build.py
 
 构建流程：
 
-1. 内联 `frontend/index.html`、`style.css`、`app.js` 到 `shell/assets/ui.html`，并把 `frontend/assets/NotoSansSC.woff2` 与 FluentUI Emoji SVG 注入为 data URI；
-2. 用 Pillow + Segoe UI Emoji 生成蓝紫渐变 ⛏️ 图标（`icon.rgba` / `icon.ico`）；
+1. 内联 `frontend/index.html`、`style.css`、`app.js` 到 `shell/assets/ui.html`，并把 `frontend/assets/logo.png`、`frontend/assets/NotoSansSC.woff2` 与 FluentUI Emoji SVG 注入为 data URI；
+2. 用 Pillow 把 `frontend/assets/logo.png` 缩放为 `icon.rgba` / `icon.ico`；
 3. 构建 Go fetcher、C++ helper、Java bootstrap；
 4. PyInstaller 打包 Python 核心（onedir），运行 Python 自检；
 5. 压缩运行时为 `shell/assets/payload.zip` 并写入 SHA-256；
@@ -93,7 +93,7 @@ python build.py
 
 ### UI 资源维护
 
-`frontend/assets/` 已包含构建所需字体与 Emoji 文件，普通构建**不需要联网**。修改界面中使用的 emoji 后，可先安装开发依赖再运行：
+`frontend/assets/` 已包含构建所需 Logo、字体与 Emoji 文件，普通构建**不需要联网**。修改界面中使用的 emoji 后，可先安装开发依赖再运行：
 
 ```powershell
 python -m pip install -r requirements-dev.txt
@@ -229,7 +229,7 @@ NBSS67Launcherv9178/
 ├─ requirements-dev.txt      # 开发工具依赖（含 UI 资源生成）
 ├─ .github/workflows/        # GitHub Actions（Python 回归测试）
 ├─ frontend/                 # HTML / CSS / JS UI
-│  └─ assets/                # Noto Sans SC、FluentUI Emoji 与许可证
+│  └─ assets/                # Logo、Noto Sans SC、FluentUI Emoji 与许可证
 ├─ shell/                    # Rust + wry 外壳
 │  ├─ src/main.rs
 │  ├─ build.rs
