@@ -106,6 +106,10 @@ python tools/prepare_ui_assets.py
 
 设置环境变量 `NBSS67_REMOTE_DEBUG_PORT=9222` 后启动 exe，可为 WebView2 打开仅监听本机的 Chrome DevTools Protocol 端口，便于检查页面与 RPC 状态；正常使用无需设置。浏览器直接打开 `frontend/index.html` 时会启用 mock 数据预览。
 
+### 持续集成
+
+`.github/workflows/tests.yml` 在 `windows-latest` 上安装 `requirements-test.txt` 并运行 `pytest`，用于保护现有的 16 项回归测试。
+
 ## 运行与数据目录
 
 直接运行：
@@ -165,8 +169,6 @@ data\runtime\<payload-sha256-前16位>\
 ## 测试记录
 
 2026-12-07 至 2026-12-12，在本机完成：
-
-- GitHub Actions（`windows-latest`）运行 `pytest`，配置见 `.github/workflows/tests.yml`。
 
 - Python 源码 `compileall` 通过；PyInstaller 运行时自检 **34 项全部通过**（配置、Java 版本解析、规则、内存、zip 嵌套/扁平/路径穿越、加载器合并、模组文件名安全、游戏输出读取、组件存在性与硬件探测）。
 - pytest 回归套件 **16 项全部通过**（配置目录事务与回滚、启动目录回退、模组并发、原子写并发、日志尾部读取、URL scheme、解压预算、安装器哈希与 sidecar 缺失拒绝、库路径 containment、路径枚举、CSP 哈希）。
